@@ -1,4 +1,6 @@
 import base64, io, os
+from pathlib import Path
+HERE = Path(__file__).parent
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -9,7 +11,7 @@ import analysis as A
 st.set_page_config(page_title="Doha Cluster | Revenue Management", page_icon="🏨", layout="wide")
 WINE, GOLD, RED, GREY, GREEN = "#7A1F3D", "#C9A24B", "#B23A48", "#9AA7B0", "#2F7D5B"
 SKY = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 260' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a0b2e'/><stop offset='.6' stop-color='#7A1F3D'/><stop offset='1' stop-color='#d27a4a'/></linearGradient></defs><rect width='1200' height='260' fill='url(#g)'/><circle cx='930' cy='170' r='46' fill='#f4c27a' opacity='.5'/><g fill='#12060f' opacity='.93'><path d='M0 260V200l60-8v-40h40v48l50 4V150h30v70h60V120l22-50 22 50v100h50V160h46v50h60V110h14V70l10-30 10 30v40h14v110h70V170h60v40h40V130h24l16-40 16 40v90h50v-60h40v60h60V180h60v80z'/><path d='M700 260V60h6l30 30 30-30h6v200zM500 260V110l40-80 40 80v150z'/></g></svg>"""
-bn = "assets/banner.jpg"
+bn = HERE / "assets" / "banner.jpg"
 uri = ("data:image/jpeg;base64," + base64.b64encode(open(bn, "rb").read()).decode()) if os.path.exists(bn) else "data:image/svg+xml;base64," + base64.b64encode(SKY.encode()).decode()
 st.markdown(f"""<style>.block-container{{padding-top:1rem;max-width:1300px}}
 .hero{{background:linear-gradient(rgba(20,6,14,.45),rgba(20,6,14,.7)),url("{uri}") center/cover;border-radius:10px;padding:28px;color:#fbf5ea;margin-bottom:14px}}
@@ -21,7 +23,7 @@ st.markdown(f"""<style>.block-container{{padding-top:1rem;max-width:1300px}}
 
 @st.cache_data
 def get():
-    return A.load("data.xlsx")
+    return A.load(HERE / "data.xlsx")
 
 
 X = get(); O, D, B, G, SH = X["Booking detail"], X["Daily actuals"], X["Budget"], X["Group requests"], X["Rate shop"]
