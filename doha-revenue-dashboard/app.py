@@ -8,7 +8,7 @@ import streamlit as st
 import analysis as A
 
 HERE = Path(__file__).parent
-st.set_page_config(page_title="Doha Cluster | Revenue Management", page_icon="🏨", layout="wide")
+st.set_page_config(page_title="Doha Cluster | Revenue Management", layout="wide")
 WINE, GOLD, RED, GREY, GREEN = "#7A1F3D", "#C9A24B", "#B23A48", "#9AA7B0", "#2F7D5B"
 SKY = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 260' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a0b2e'/><stop offset='.6' stop-color='#7A1F3D'/><stop offset='1' stop-color='#d27a4a'/></linearGradient></defs><rect width='1200' height='260' fill='url(#g)'/><circle cx='930' cy='170' r='46' fill='#f4c27a' opacity='.5'/><g fill='#12060f' opacity='.93'><path d='M0 260V200l60-8v-40h40v48l50 4V150h30v70h60V120l22-50 22 50v100h50V160h46v50h60V110h14V70l10-30 10 30v40h14v110h70V170h60v40h40V130h24l16-40 16 40v90h50v-60h40v60h60V180h60v80z'/><path d='M700 260V60h6l30 30 30-30h6v200zM500 260V110l40-80 40 80v150z'/></g></svg>"""
 bn = HERE / "assets" / "banner.jpg"
@@ -24,8 +24,8 @@ st.markdown(f"""<style>
 .note{{background:#F8F3EA;border-left:4px solid {WINE};padding:10px 14px;border-radius:4px;margin:6px 0 12px}}
 h3{{margin-top:.2rem}}
 </style>
-<div class="hero"><h1>Doha Cluster · Revenue Management Review</h1>
-<p>Prepared for the Cluster Revenue Management Analyst role · Marriott Marquis City Center Doha and cluster hotels · data as of 29 Nov 2026</p></div>""", unsafe_allow_html=True)
+<div class="hero"><h1>Doha Cluster | Revenue Management Review</h1>
+<p>Prepared for the Cluster Revenue Management Analyst role | Marriott Marquis City Center Doha and cluster hotels | data as of 29 Nov 2026</p></div>""", unsafe_allow_html=True)
 
 
 @st.cache_data
@@ -105,25 +105,25 @@ def home():
     st.info("**Assumed data.** Everything here is illustrative data built for this job role (a Cluster Revenue Management Analyst in Doha). It is not Marriott data. **Use the menu on the left to open the detail pages.**")
     c1, c2, c3 = st.columns(3)
     with c1.container(border=True):
-        st.subheader("1 · The problem")
+        st.subheader("1 | The problem")
         st.markdown(f"""- Revenue is **{M(K.room_revenue)}** against a budget of {M(bud)} (**{K.room_revenue/bud-1:+.1%}**).
 - **{beh}** hotel-nights in the next 30 days are booking slower than last year.
 - {kh.iloc[0].property} sits at an RGI of **{kh.iloc[0].rgi:.1f}**, below fair share.
 - OTA bookings keep only **{ch.loc['OTA','realization']:.0%}** of revenue after commission.""")
     with c2.container(border=True):
-        st.subheader("2 · What we did")
+        st.subheader("2 | What we did")
         st.markdown(f"""- Reviewed 13 months of actuals ({len(Df):,} hotel-days, {len(Of):,} booking lines) and the next 90 days on the books.
 - Compared with **budget**, **last year** and the **competitor set**.
 - Built a pickup **forecast**, rule-based **BAR prices**, **group displacement** checks, **channel** and **cancellation** analysis.""")
     with c3.container(border=True):
-        st.subheader("3 · The result")
+        st.subheader("3 | The result")
         st.markdown(f"""- **Pricing:** raise {int((P.chg > .005).sum())} dates, promote {int((P.chg < -.005).sum())}: about **{M(P.impact.sum())}** (30 days).
 - **Groups:** {(GR.decision=='Accept').sum()} accept, {(GR.decision=='Counter').sum()} counter, {(GR.decision=='Decline').sum()} decline.
 - **Distribution:** moving 15% of OTA stays to Brand.com saves about **{M(save)}** a year.
 - **Overflow:** {len(ov)} dates where Marquis can send guests to sister hotels (about {M(ov.value.sum())}).""")
     st.markdown("#### Overview")
     kpis([("Room revenue vs budget", M(K.room_revenue), "good" if K.room_revenue >= bud else "bad", f"{K.room_revenue/bud-1:+.1%} vs budget"),
-          ("Occupancy · ADR", f"{K.occ:.0%} · {K.adr:,.0f}", "", "QAR per room night"),
+          ("Occupancy | ADR", f"{K.occ:.0%} | {K.adr:,.0f}", "", "QAR per room night"),
           ("RevPAR", f"QAR {K.revpar:,.0f}", "", "revenue per available room"),
           ("RGI (market share)", f"{K.rgi:.1f}", "good" if K.rgi >= kpi else "bad", f"target {kpi}"),
           ("Next 30 days forecast", f"{FCf[FCf.days_out<30].fc_occ.mean():.0%} occ", "bad" if beh > 10 else "good", f"{beh} nights behind pace")])
@@ -294,10 +294,10 @@ def p_notes():
     st.download_button("Download analysis tables (Excel)", buf.getvalue(), "doha_revenue_management_analysis.xlsx")
 
 
-pg = st.navigation({"Start here": [st.Page(home, title="Summary", icon="🏠", default=True, url_path="summary")],
-                    "Details": [st.Page(p_budget, title="Budget variance", icon="📉", url_path="budget"), st.Page(p_pace, title="Pace & forecast", icon="📈", url_path="pace"),
-                                st.Page(p_bar, title="BAR pricing", icon="💰", url_path="pricing"), st.Page(p_groups, title="Group requests", icon="👥", url_path="groups"),
-                                st.Page(p_dist, title="Distribution", icon="🔀", url_path="distribution"), st.Page(p_cxl, title="Cancellations & overbooking", icon="🚫", url_path="cancellations"),
-                                st.Page(p_pos, title="Market position", icon="🎯", url_path="position"), st.Page(p_over, title="Cluster overflow", icon="🏨", url_path="overflow")],
-                    "About": [st.Page(p_notes, title="Data notes", icon="ℹ️", url_path="notes")]})
+pg = st.navigation({"Start here": [st.Page(home, title="Summary", default=True, url_path="summary")],
+                    "Details": [st.Page(p_budget, title="Budget variance", url_path="budget"), st.Page(p_pace, title="Pace & forecast", url_path="pace"),
+                                st.Page(p_bar, title="BAR pricing", url_path="pricing"), st.Page(p_groups, title="Group requests", url_path="groups"),
+                                st.Page(p_dist, title="Distribution", url_path="distribution"), st.Page(p_cxl, title="Cancellations & overbooking", url_path="cancellations"),
+                                st.Page(p_pos, title="Market position", url_path="position"), st.Page(p_over, title="Cluster overflow", url_path="overflow")],
+                    "About": [st.Page(p_notes, title="Data notes", url_path="notes")]})
 pg.run()
